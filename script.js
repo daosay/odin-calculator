@@ -1,81 +1,240 @@
 /*  Declare global variables for the first and last value and the operator of a calculation
     as well as a boolean variable for whether a value is a decimal number or not */
 
-let firstValue = null;
-let lastValue = null;
+let firstValue = ``;
+let lastValue = ``;
+let answer = ``;
 let operator = null;
+let firstValueIsDecimal = false;
+let lastValueIsDecimal = false;
+let lastButtonPressed;
 
-/*  Create a variable for each button on the calculator, and map it to the matching
-    HTML element in the DOM using its unique ID*/
+const buttonsGrid = document.querySelector(`.container`);
+const display = document.querySelector(`.display`);
 
-const display = document.getElementById(`display`);
-const btnAC = document.getElementById(`AC`);
-const btnZero = document.getElementById(`zero`);
-const btnOne = document.getElementById(`one`);
-const btnTwo = document.getElementById(`two`);
-const btnThree = document.getElementById(`three`);
-const btnFour = document.getElementById(`four`);
-const btnFive = document.getElementById(`five`);
-const btnSix = document.getElementById(`six`);
-const btnSeven = document.getElementById(`seven`);
-const btnEight = document.getElementById(`eight`);
-const btnNine = document.getElementById(`nine`);
-const btnDecimal = document.getElementById(`decimal`);
-const btnAdd = document.getElementById(`add`);
-const btnSubtract = document.getElementById(`subtract`);
-const btnMultiply = document.getElementById(`multiply`);
-const btnDivide = document.getElementById(`divide`);
-const btnSwitch = document.getElementById(`switch`);
-const btnPercent = document.getElementById(`percent`);
-const btnBackspace = document.getElementById('backspace');
-const btnEquals = document.getElementById(`equals`);
+buttonsGrid.addEventListener(`click`, (event) => {
+    const button = event.target.closest(`button`);
+    if (!button) return;
 
-/*  Add an eventListener to each of the button variables. Have it activate when the button
-    is clicked, and call the appropriate function for the type of button it is */
+    if (button.dataset.number) {
+        console.log(`Clicked ${button.dataset.number}`);
+        processDigit(button.dataset.number);
+    }
 
-/* btnAC.addEventListener(`click`, () => {processAC();});
-btnZero.addEventListener(`click`, () => {processDigit(0);});
-btnOne.addEventListener(`click`, () => {processDigit(1);});
-btnTwo.addEventListener(`click`, () => {processDigit(2);});
-btnThree.addEventListener(`click`, () => {processDigit(3);});
-btnFour.addEventListener(`click`, () => {processDigit(4);});
-btnFive.addEventListener(`click`, () => {processDigit(5);});
-btnSix.addEventListener(`click`, () => {processDigit(6);});
-btnSeven.addEventListener(`click`, () => {processDigit(7);});
-btnEight.addEventListener(`click`, () => {processDigit(8);});
-btnNine.addEventListener(`click`, () => {processDigit(9);});
-btnDecimal.addEventListener(`click`, () => {processDecimal();});
-btnAdd.addEventListener(`click`, () => {processOperator(`+`);});
-btnSubtract.addEventListener(`click`, () => {processOperator(`-`);});
-btnMultiply.addEventListener(`click`, () => {processOperator(`×`);});
-btnDivide.addEventListener(`click`, () => {processOperator(`÷`);});
-btnSwitch.addEventListener(`click`, () => {processSwitch();});
-btnPercent.addEventListener(`click`, () => {processPercent();});
-btnBackspace.addEventListener(`click`, () => {processBackspace();});
-btnEquals.addEventListener(`click`, () => {processEquals();}); */
+    else if (button.dataset.operator) {
+        console.log(`Clicked ${button.dataset.operator}`);
+        processOperator(button.dataset.operator);
+    }
 
-btnAC.addEventListener(`click`, () => {console.log("AC Button Pressed");});
-btnZero.addEventListener(`click`, () => {displayValue(0);});
-btnOne.addEventListener(`click`, () => {displayValue(1);});
-btnTwo.addEventListener(`click`, () => {displayValue(2);});
-btnThree.addEventListener(`click`, () => {displayValue(3);});
-btnFour.addEventListener(`click`, () => {displayValue(4);});
-btnFive.addEventListener(`click`, () => {displayValue(5);});
-btnSix.addEventListener(`click`, () => {displayValue(6);});
-btnSeven.addEventListener(`click`, () => {displayValue(7);});
-btnEight.addEventListener(`click`, () => {displayValue(8);});
-btnNine.addEventListener(`click`, () => {displayValue(9);});
-btnDecimal.addEventListener(`click`, () => {console.log(". Button Pressed");});
-btnAdd.addEventListener(`click`, () => {console.log("+ Button Pressed");});
-btnSubtract.addEventListener(`click`, () => {console.log("- Button Pressed");});
-btnMultiply.addEventListener(`click`, () => {console.log("× Button Pressed");});
-btnDivide.addEventListener(`click`, () => {console.log("÷ Button Pressed");});
-btnSwitch.addEventListener(`click`, () => {console.log("+/- Button Pressed");});
-btnPercent.addEventListener(`click`, () => {console.log("% Button Pressed");});
-btnBackspace.addEventListener(`click`, () => {console.log("⌫ Button Pressed");});
-btnEquals.addEventListener(`click`, () => {console.log("= Button Pressed");});
+    else if (button.dataset.action === 'AC') {
+        console.log(`Clicked ${button.dataset.action}`);
+        processAC();
+    }
 
-function displayValue(num) {
-    display.textContent = ``;
-    display.textContent = num;
+    else if (button.dataset.action === `decimal`) {
+        console.log(`Clicked ${button.dataset.action}`);
+        processDecimal();
+    }
+
+    else if (button.dataset.action === `equals`) {
+        console.log(`Clicked ${button.dataset.action}`);
+        processEquals();
+    }
+
+    lastButtonPressed = button;
+});
+
+function formatAnswer(num) {
+  if (!isFinite(num)) return 'Error'; // Handles division by zero (Infinity/NaN)
+
+  // 1. If the integer part is over 10 digits (or too tiny), use scientific notation
+  if (Math.abs(num) >= 1e10 || (Math.abs(num) > 0 && Math.abs(num) < 1e-9)) {
+    return num.toExponential(5); // Keeps total length around 10 characters (e.g., "1.23457e+10")
+  }
+
+  // 2. Otherwise, round to 10 significant digits and strip trailing zeros
+  return Number(num.toPrecision(10)).toString();
+}
+
+function calculate(str1, operation, str2) {
+    let num1 = Number(str1);
+    let num2 = Number(str2);
+
+    console.log(str1, num1, operation, str2, num2);
+
+    switch(operation) {
+        case '+':  return formatAnswer(num1 + num2);
+        case '-':  return formatAnswer(num1 - num2);
+        case `*`:  return formatAnswer(num1 * num2);
+        case `/`:  return formatAnswer(num1 / num2);
+        }
+}
+
+function displayValue(value) {
+    display.textContent = value;
+}
+
+function processAC() {
+    firstValue = ``;
+    console.log(`firstValue = ${firstValue}`);
+    
+    operator = null;
+    console.log(`Operator = ${operator}`);
+    
+    lastValue = ``;
+    console.log(`lastValue = ${lastValue}`);
+
+    answer = ``;
+    console.log(`answer = ${answer}`);
+
+    firstValueIsDecimal = false;
+    console.log(`firstValueIsDecimal = ${firstValueIsDecimal}`);
+    
+    lastValueIsDecimal = false; 
+    console.log(`lastValueIsDecimal = ${lastValueIsDecimal}`);
+    
+    displayValue(`0`);
+}
+
+ function processDecimal() {
+    switch(true) {
+
+    case operator === null && firstValueIsDecimal === false:
+        firstValueIsDecimal = true;
+        console.log(`firstValueIsDecimal = ${firstValueIsDecimal}`);
+        
+        firstValue += `.`;
+        console.log(`firstValue = ${firstValue}`);
+        
+        displayValue(firstValue);
+        break;
+
+    case operator === null && firstValueIsDecimal === true:
+        console.log("firstValue already has a .");
+        break;
+
+    case operator !== null && lastValueIsDecimal === false:
+        lastValueIsDecimal = true;
+        console.log(`lastValueIsDecimal = ${lastValueIsDecimal}`);
+        
+        lastValue += `.`;
+        console.log(`lastValue = ${lastValue}`);
+        
+        displayValue(lastValue);
+        break;
+
+    case operator !== null && lastValueIsDecimal === true:
+        console.log("lastValue already has a .");
+        break;
+    }
+}
+
+function processDigit(digit) {
+    
+    if(operator !== null && lastValue !== `` && answer !== ``) {
+        firstValue = digit;
+        console.log(`firstValue = ${firstValue}`);
+    
+        operator = null;
+        console.log(`Operator = ${operator}`);
+
+        lastValue = ``;
+        console.log(`lastValue = ${lastValue}`);
+
+        answer = ``;
+        console.log(`answer = ${answer}`);
+
+        displayValue(firstValue);
+
+    }
+    
+    else {
+        if(operator === null) {
+            if(firstValue.length < 10) {
+                firstValue += digit;
+                console.log(`firstValue = ${firstValue}`);
+                displayValue(firstValue);
+            }
+        }
+
+        if(operator !== null) {
+            if(lastValue.length < 10) {
+                lastValue += digit;
+                console.log(`lastValue = ${lastValue}`);
+                displayValue(lastValue);
+            }
+        }
+    }
+}
+
+function processEquals() {
+    if(operator === `/` && lastValue === `0`) {
+        lastValue = ``;
+        displayValue("ERROR!");
+    }
+    
+    else if(operator !== `` && lastValue !== ``) {
+        answer = calculate(firstValue, operator, lastValue);
+        console.log(`answer = ${answer}`);
+        displayValue(answer);
+    }
+}
+
+function processOperator(currentOperator) {
+    
+    if(operator === null) {
+        operator = currentOperator;
+        console.log(`Operator = ${operator}`);
+    }
+
+    // 1 + 
+    if(operator !== null && lastValue === ``) {
+        operator = currentOperator;
+        console.log(`Operator = ${operator}`);
+    }
+
+    if(operator !== null && lastValue !== `` && answer === '') {
+        firstValue = calculate(firstValue, operator, lastValue);
+        console.log(`firstValue = ${firstValue}`);
+        
+        operator = currentOperator;
+        console.log(`operator = ${operator}`);
+                
+        lastValue = ``;
+        console.log(`lastValue = ${lastValue}`);
+        
+        lastValueIsDecimal = false;
+        console.log(`lastValueIsDecimal = ${lastValueIsDecimal}`);
+
+        displayValue(firstValue);
+    }
+
+    if(operator !== null && lastValue !== '' && answer !== '') {
+        firstValue = answer;
+        console.log(`firstValue = ${firstValue}`);
+
+        if(Number.isInteger(Number(firstValue))) {
+            firstValueIsDecimal = false;
+            console.log(`firstValueIsDecimal = ${firstValueIsDecimal}`);
+        }
+
+        else {
+            firstValueIsDecimal = true;
+            console.log(`firstValueisDecimal = ${firstValueIsDecimal}`);
+        }
+
+        operator = currentOperator;
+        console.log(`operator = ${operator}`);
+
+        lastValue = ``;
+        console.log(`lastValue = ${lastValue}`);
+        
+        lastValueIsDecimal = false;
+        console.log(`lastValueIsDecimal = ${lastValueIsDecimal}`);
+
+        answer = ``;
+        console.log(`answer = ${answer}`);
+
+        displayValue(firstValue);
+    }
 }

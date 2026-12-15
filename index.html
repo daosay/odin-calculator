@@ -9,36 +9,36 @@
 </head>
 <body>
     <div class="container">
-        <div id="display" class="display">0</div>
+        <div class="display">0</div>
         <div class="row">
-            <button id="AC" class="text-red">AC</button>
-            <button id="switch" class="text-yellow">+/-</button>
-            <button id="percent" class="text-yellow">%</button>
-            <button id="divide" class="text-blue">÷</button>
+            <button data-action="AC" class="text-red">AC</button>
+            <button data-action="switch" class="text-yellow">+/-</button>
+            <button data-action="percent" class="text-yellow">%</button>
+            <button data-operator="/" class="text-blue">÷</button>
         </div>
         <div class="row">
-            <button id="seven">7</button>
-            <button id="eight">8</button>
-            <button id="nine">9</button>
-            <button id="multiply" class="text-blue">×</button>
+            <button data-number="7">7</button>
+            <button data-number="8">8</button>
+            <button data-number="9">9</button>
+            <button data-operator="*" class="text-blue">×</button>
         </div>
         <div class="row">
-            <button id="four">4</button>
-            <button id="five">5</button>
-            <button id="six">6</button>
-            <button id="subtract" class="text-blue">-</button>
+            <button data-number="4">4</button>
+            <button data-number="5">5</button>
+            <button data-number="6">6</button>
+            <button data-operator="-" class="text-blue">-</button>
         </div>
         <div class="row">
-            <button id="one">1</button>
-            <button id="two">2</button>
-            <button id="three">3</button>
-            <button id="add" class="text-blue">+</button>
+            <button data-number="1">1</button>
+            <button data-number="2">2</button>
+            <button data-number="3">3</button>
+            <button data-operator="+" class="text-blue">+</button>
         </div>
         <div class="row">
-            <button id="zero">0</button>
-            <button id="decimal">.</button>
-            <button id="backspace" class="text-green">⌫</button>
-            <button id="equals" class="text-fuchsia">=</button>
+            <button data-number="0">0</button>
+            <button data-action="decimal">.</button>
+            <button data-action="backspace" class="text-green">⌫</button>
+            <button data-action="equals" class="text-fuchsia">=</button>
         </div>
     </div>
 </body>

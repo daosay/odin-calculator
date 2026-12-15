@@ -31,6 +31,11 @@ buttonsGrid.addEventListener(`click`, (event) => {
         processAC();
     }
 
+    else if (button.dataset.action === `backspace`) {
+        console.log(`Clicked ${button.dataset.action}`);
+        processBackspace();
+    }
+
     else if (button.dataset.action === `decimal`) {
         console.log(`Clicked ${button.dataset.action}`);
         processDecimal();
@@ -96,6 +101,28 @@ function processAC() {
     displayValue(`0`);
 }
 
+function processBackspace() {
+    if(operator === null) {
+        if(firstValue !== 0) {
+            firstValue = firstValue.slice(0, -1);
+            console.log(`firstValue = ${firstValue}`);
+            if(firstValue === ``) firstValue = `0`;
+            displayValue(firstValue);
+        }
+    }   
+
+    if(operator !== null) {
+        if(lastValue !== 0) {
+            lastValue = lastValue.slice(0, -1);
+            console.log(`lastValue = ${lastValue}`);
+            if(lastValue === ``) lastValue = `0`;
+            displayValue(lastValue);
+        }
+    }
+
+    
+}
+
  function processDecimal() {
     switch(true) {
 
@@ -151,7 +178,10 @@ function processDigit(digit) {
     else {
         if(operator === null) {
             if(firstValue.length < 10) {
-                firstValue += digit;
+                if(firstValue === `0`)
+                    firstValue = digit;
+                else
+                    firstValue += digit;
                 console.log(`firstValue = ${firstValue}`);
                 displayValue(firstValue);
             }
@@ -159,7 +189,10 @@ function processDigit(digit) {
 
         if(operator !== null) {
             if(lastValue.length < 10) {
-                lastValue += digit;
+                if(lastValue === `0`)
+                    lastValue = digit;
+                else
+                    lastValue += digit;
                 console.log(`lastValue = ${lastValue}`);
                 displayValue(lastValue);
             }
